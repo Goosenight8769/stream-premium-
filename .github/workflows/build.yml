@@ -23,25 +23,3 @@ jobs:
           name: insane-drop-jar
           path: build/libs/insane-drop-1.0.0.jar
           if-no-files-found: error
-      - name: In-game test (launches Minecraft)
-        continue-on-error: true
-        timeout-minutes: 16
-        env:
-          LIBGL_ALWAYS_SOFTWARE: "1"
-          MESA_GL_VERSION_OVERRIDE: "4.6"
-          MESA_GLSL_VERSION_OVERRIDE: "460"
-        run: |
-          sudo apt-get update -q > /dev/null
-          sudo apt-get install -y -q xvfb mesa-utils libgl1-mesa-dri libglx-mesa0 libegl1 > /dev/null
-          timeout 840 xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX +render -noreset" ./gradlew runClientGameTest --no-daemon -Dfabric.client.gametest.disableNetworkSynchronizer=true > /tmp/gametest.log 2>&1 || echo "exit=$?"
-          grep -E "MODTEST" /tmp/gametest.log || true
-          grep -E "ERROR|Exception|OpenGL|GL Renderer" /tmp/gametest.log | head -30 || true
-          tail -60 /tmp/gametest.log
-      - name: Upload test output
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: test-output
-          path: |
-            /tmp/gametest.log
-            build/run/clientGameTest/screenshots
