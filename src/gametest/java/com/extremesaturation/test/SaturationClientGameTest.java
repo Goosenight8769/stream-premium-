@@ -22,7 +22,7 @@ public class SaturationClientGameTest implements FabricClientGameTest {
                 context.runOnClient(mc -> { Config.get().enabled = true; Config.get().percent = p; });
                 context.waitTicks(10);
                 String applied = context.computeOnClient(mc -> mc.gameRenderer.getAppliedPostEffects().toString());
-                System.out.println("EXTREMESAT CHECK " + p + "% wanted=" + ExtremeSaturationClient.currentEffect() + " applied=" + applied);
+                System.out.println("MODTEST CHECK " + p + "% wanted=" + ExtremeSaturationClient.currentEffect() + " applied=" + applied);
                 context.takeScreenshot("2-saturation-" + p);
             }
         }
