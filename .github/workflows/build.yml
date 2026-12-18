@@ -13,20 +13,13 @@ jobs:
         with:
           distribution: temurin
           java-version: 25
-      - name: Build (downloads Minecraft)
+      - name: Build
         run: |
           chmod +x gradlew
-          mkdir -p src/main/java/x && echo "package x; class X {}" > src/main/java/x/X.java
-          ./gradlew build --no-daemon -q
-      - name: Probe
-        run: |
-          set +e
-          MC=$(find ~/.gradle -name "minecraft-merged-deobf-26.3.jar" | head -1)
-          mkdir -p /tmp/mc && cd /tmp/mc && unzip -q -o "$MC"
-          P="javap -p -cp /tmp/mc"
-          for c in net.minecraft.client.renderer.entity.ItemEntityRenderer; do echo "=== $c -c"; javap -p -c -cp /tmp/mc $c; done
-          for c in net.minecraft.client.renderer.entity.state.ItemEntityRenderState net.minecraft.client.renderer.entity.state.ItemClusterRenderState net.minecraft.client.renderer.item.ItemStackRenderState net.minecraft.client.renderer.entity.EntityRenderer net.minecraft.client.renderer.entity.state.EntityRenderState net.minecraft.world.entity.item.ItemEntity; do echo "=== $c"; $P $c; done
-          echo "=== ItemEntity bob/age methods"; $P net.minecraft.world.entity.item.ItemEntity | grep -i -E "bob|age|spin"
-          echo "=== Entity onGround"; $P net.minecraft.world.entity.Entity | grep -i -E "onGround\(|isInWater\(|getYRot\(|getId\(|getUUID\("
-          echo "=== PoseStack"; $P com.mojang.blaze3d.vertex.PoseStack | grep public
-          echo "=== Axis"; $P com.mojang.math.Axis | grep -E "XP|YP|ZP|rotation"
+          ./gradlew build --no-daemon
+      - name: Upload jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: insane-drop-jar
+          path: build/libs/insane-drop-1.0.0.jar
+          if-no-files-found: error

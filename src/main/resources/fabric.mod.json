@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "insanedrop",
+  "version": "${version}",
+  "name": "Insane Drop",
+  "description": "Dropped items lie flat on the ground and blocks sit on the ground as little cubes, instead of floating and spinning. No FPS cost. Settings in Mod Menu.",
+  "authors": ["You"],
+  "license": "All-Rights-Reserved",
+  "icon": "assets/insanedrop/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.insanedrop.InsaneDropClient"],
+    "modmenu": ["com.insanedrop.compat.ModMenuIntegration"]
+  },
+  "mixins": [
+    {
+      "config": "insanedrop.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
+}
