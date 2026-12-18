@@ -113,7 +113,7 @@ public final class StreamerConfigScreen extends Screen {
     }
 
     private void switchTo(int newPage) {
-        if (newPage != page) this.minecraft.setScreen(new StreamerConfigScreen(parent, newPage));
+        if (newPage != page) this.minecraft.gui.setScreen(new StreamerConfigScreen(parent, newPage));
     }
 
     /** Label + text box. Returns the next free y. */
