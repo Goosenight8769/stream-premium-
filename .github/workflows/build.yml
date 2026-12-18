@@ -1,11 +1,11 @@
-name: Build mod
+name: Probe 26.3
 
 on:
   push:
   workflow_dispatch:
 
 jobs:
-  build:
+  probe:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -13,13 +13,28 @@ jobs:
         with:
           distribution: temurin
           java-version: 25
-      - name: Build
+      - name: Build (downloads Minecraft)
         run: |
           chmod +x gradlew
-          ./gradlew build --no-daemon
-      - name: Upload jar
-        uses: actions/upload-artifact@v4
-        with:
-          name: streamer-premium-jar
-          path: build/libs/streamer-premium-*.jar
-          if-no-files-found: error
+          ./gradlew build --no-daemon -q
+      - name: Probe
+        run: |
+          set +e
+          echo "=== jars ==="
+          find ~/.gradle .gradle -name "*.jar" 2>/dev/null | grep -i -E "minecraft" | grep -v sources | head -30
+          MC=$(find ~/.gradle .gradle -name "*.jar" 2>/dev/null | grep -i minecraft | grep -i -E "client|merged" | grep -v -i sources | head -1)
+          echo "MC=$MC"
+          mkdir -p /tmp/mc && cd /tmp/mc && unzip -q -o "$MC"
+          echo "=== post_effect files ==="; ls assets/minecraft/post_effect/ 2>&1
+          echo "=== post shaders ==="; ls assets/minecraft/shaders/post/ 2>&1
+          for f in assets/minecraft/post_effect/*.json; do echo "##### $f"; cat "$f"; echo; done
+          for f in assets/minecraft/shaders/post/color_convolve.* assets/minecraft/shaders/post/blit.* assets/minecraft/shaders/post/invert.*; do echo "##### $f"; cat "$f"; echo; done
+          echo "=== GameRenderer ==="; javap -p -cp /tmp/mc net.minecraft.client.renderer.GameRenderer | grep -i -E "post|effect|render\(|class" 
+          echo "=== PostChain ==="; javap -p -cp /tmp/mc net.minecraft.client.renderer.PostChain | head -40
+          echo "=== ShaderManager ==="; javap -p -cp /tmp/mc net.minecraft.client.renderer.ShaderManager | grep -i -E "post|getPost" 
+          echo "=== Minecraft fields gui/gameRenderer ==="; javap -p -cp /tmp/mc net.minecraft.client.Minecraft | grep -E "gameRenderer|public .* gui|options|getMainRenderTarget|shaderManager"
+          echo "=== Options gamma/fov ==="; javap -p -cp /tmp/mc net.minecraft.client.Options | grep -i -E "gamma|class"
+          echo "=== grep GameRenderer callers of post ==="; javap -p -c -cp /tmp/mc net.minecraft.client.renderer.GameRenderer | grep -n -i -E "postEffect|PostChain|processPostEffect|Method .*post" | head -40
+          echo "=== Gui ==="; javap -p -cp /tmp/mc net.minecraft.client.gui.Gui | head -30
+          echo "=== KeyMapping ctor ==="; javap -p -cp /tmp/mc net.minecraft.client.KeyMapping | grep -E "KeyMapping\(|Category"
+          echo "=== CycleButton/Checkbox ==="; javap -cp /tmp/mc net.minecraft.client.gui.components.Checkbox | head -15
