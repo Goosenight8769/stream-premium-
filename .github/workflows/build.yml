@@ -20,21 +20,16 @@ jobs:
       - name: Probe
         run: |
           set +e
-          echo "=== jars ==="
-          find ~/.gradle .gradle -name "*.jar" 2>/dev/null | grep -i -E "minecraft" | grep -v sources | head -30
-          MC=$(find ~/.gradle .gradle -name "*.jar" 2>/dev/null | grep -i minecraft | grep -i -E "client|merged" | grep -v -i sources | head -1)
-          echo "MC=$MC"
+          MC=$(find ~/.gradle -name "minecraft-merged-deobf-26.3.jar" | head -1)
           mkdir -p /tmp/mc && cd /tmp/mc && unzip -q -o "$MC"
-          echo "=== post_effect files ==="; ls assets/minecraft/post_effect/ 2>&1
-          echo "=== post shaders ==="; ls assets/minecraft/shaders/post/ 2>&1
-          for f in assets/minecraft/post_effect/*.json; do echo "##### $f"; cat "$f"; echo; done
-          for f in assets/minecraft/shaders/post/color_convolve.* assets/minecraft/shaders/post/blit.* assets/minecraft/shaders/post/invert.*; do echo "##### $f"; cat "$f"; echo; done
-          echo "=== GameRenderer ==="; javap -p -cp /tmp/mc net.minecraft.client.renderer.GameRenderer | grep -i -E "post|effect|render\(|class" 
-          echo "=== PostChain ==="; javap -p -cp /tmp/mc net.minecraft.client.renderer.PostChain | head -40
-          echo "=== ShaderManager ==="; javap -p -cp /tmp/mc net.minecraft.client.renderer.ShaderManager | grep -i -E "post|getPost" 
-          echo "=== Minecraft fields gui/gameRenderer ==="; javap -p -cp /tmp/mc net.minecraft.client.Minecraft | grep -E "gameRenderer|public .* gui|options|getMainRenderTarget|shaderManager"
-          echo "=== Options gamma/fov ==="; javap -p -cp /tmp/mc net.minecraft.client.Options | grep -i -E "gamma|class"
-          echo "=== grep GameRenderer callers of post ==="; javap -p -c -cp /tmp/mc net.minecraft.client.renderer.GameRenderer | grep -n -i -E "postEffect|PostChain|processPostEffect|Method .*post" | head -40
-          echo "=== Gui ==="; javap -p -cp /tmp/mc net.minecraft.client.gui.Gui | head -30
-          echo "=== KeyMapping ctor ==="; javap -p -cp /tmp/mc net.minecraft.client.KeyMapping | grep -E "KeyMapping\(|Category"
-          echo "=== CycleButton/Checkbox ==="; javap -cp /tmp/mc net.minecraft.client.gui.components.Checkbox | head -15
+          javap -p -c -cp /tmp/mc net.minecraft.client.renderer.GameRenderer > /tmp/gr.txt
+          echo "=== methods touching requestedPostEffects / END_OF_FRAME ==="
+          awk '/^  [a-z].*\(.*\);$/{m=$0} /requestedPostEffects|END_OF_FRAME_POST_EFFECT|getActivePostEffects|applyPostEffects|preparePostEffects/{print m " ||| " $0}' /tmp/gr.txt | sort -u
+          echo "=== update/extract method bodies ==="
+          awk '/^  public void extractRenderState|^  public void update|^  public void tick\(|^  private void applyPostEffects|^  private void preparePostEffects/{p=1} p{print} /^$/{p=0}' /tmp/gr.txt | head -400
+          echo "=== LocalPlayer ==="
+          javap -p -c -cp /tmp/mc net.minecraft.client.player.LocalPlayer | awk '/getActivePostEffects/{p=1} p{print} /^$/{p=0}' | head -40
+          echo "=== GameRenderState ==="
+          javap -p -cp /tmp/mc net.minecraft.client.renderer.state.GameRenderState
+          echo "=== who reads END_OF_FRAME ==="
+          for c in net.minecraft.client.Minecraft net.minecraft.client.renderer.LevelRenderer; do javap -p -c -cp /tmp/mc $c | grep -n "END_OF_FRAME" ; done
