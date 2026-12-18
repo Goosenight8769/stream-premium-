@@ -109,7 +109,7 @@ public final class StreamerConfigScreen extends Screen {
     public void onClose() {
         StreamerConfig.save();
         StreamManager.applyConfig(false);
-        this.minecraft.setScreen(parent);
+        this.minecraft.gui.setScreen(parent);
     }
 
     private void switchTo(int newPage) {
