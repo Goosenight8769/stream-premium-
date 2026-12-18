@@ -1,35 +1,25 @@
-name: Probe 26.3
+name: Build mod
 
 on:
   push:
   workflow_dispatch:
 
 jobs:
-  probe:
+  build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 25
-      - name: Build (downloads Minecraft)
+      - name: Build
         run: |
           chmod +x gradlew
-          ./gradlew build --no-daemon -q
-      - name: Probe
-        run: |
-          set +e
-          MC=$(find ~/.gradle -name "minecraft-merged-deobf-26.3.jar" | head -1)
-          mkdir -p /tmp/mc && cd /tmp/mc && unzip -q -o "$MC"
-          javap -p -c -cp /tmp/mc net.minecraft.client.renderer.GameRenderer > /tmp/gr.txt
-          echo "=== methods touching requestedPostEffects / END_OF_FRAME ==="
-          awk '/^  [a-z].*\(.*\);$/{m=$0} /requestedPostEffects|END_OF_FRAME_POST_EFFECT|getActivePostEffects|applyPostEffects|preparePostEffects/{print m " ||| " $0}' /tmp/gr.txt | sort -u
-          echo "=== update/extract method bodies ==="
-          awk '/^  public void extractRenderState|^  public void update|^  public void tick\(|^  private void applyPostEffects|^  private void preparePostEffects/{p=1} p{print} /^$/{p=0}' /tmp/gr.txt | head -400
-          echo "=== LocalPlayer ==="
-          javap -p -c -cp /tmp/mc net.minecraft.client.player.LocalPlayer | awk '/getActivePostEffects/{p=1} p{print} /^$/{p=0}' | head -40
-          echo "=== GameRenderState ==="
-          javap -p -cp /tmp/mc net.minecraft.client.renderer.state.GameRenderState
-          echo "=== who reads END_OF_FRAME ==="
-          for c in net.minecraft.client.Minecraft net.minecraft.client.renderer.LevelRenderer; do javap -p -c -cp /tmp/mc $c | grep -n "END_OF_FRAME" ; done
+          ./gradlew build --no-daemon
+      - name: Upload jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: extreme-saturation-jar
+          path: build/libs/extreme-saturation-1.0.0.jar
+          if-no-files-found: error

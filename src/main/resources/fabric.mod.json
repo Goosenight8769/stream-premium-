@@ -1,17 +1,23 @@
 {
   "schemaVersion": 1,
-  "id": "streamerpremium",
+  "id": "extremesaturation",
   "version": "${version}",
-  "name": "Streamer Premium",
-  "description": "A see-through stream chat overlay with live Twitch + YouTube chat and viewer counts (with up/down arrows). Fully customizable from Mod Menu.",
+  "name": "Extreme Saturation",
+  "description": "Makes your game look super saturated and colorful. One very light screen effect, so it barely touches your FPS. Change the strength in Mod Menu.",
   "authors": ["You"],
   "license": "All-Rights-Reserved",
-  "icon": "assets/streamerpremium/icon.png",
+  "icon": "assets/extremesaturation/icon.png",
   "environment": "client",
   "entrypoints": {
-    "client": ["com.streamerpremium.StreamerPremiumClient"],
-    "modmenu": ["com.streamerpremium.compat.ModMenuIntegration"]
+    "client": ["com.extremesaturation.ExtremeSaturationClient"],
+    "modmenu": ["com.extremesaturation.compat.ModMenuIntegration"]
   },
+  "mixins": [
+    {
+      "config": "extremesaturation.mixins.json",
+      "environment": "client"
+    }
+  ],
   "depends": {
     "fabricloader": ">=0.19.5",
     "minecraft": "~26.3",
