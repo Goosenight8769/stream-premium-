@@ -42,3 +42,13 @@ java {
     targetCompatibility = JavaVersion.VERSION_25
 }
 
+
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = "insanedrop-test"
+        enableGameTests = false
+        enableClientGameTests = true
+        eula = true
+    }
+}

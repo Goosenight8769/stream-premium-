@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "insanedrop-test",
+  "version": "1.0.0",
+  "name": "Insane Drop Test",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-client-gametest": ["com.insanedrop.test.DropClientGameTest"]
+  }
+}
