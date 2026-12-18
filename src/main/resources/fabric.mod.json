@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "streamerpremium",
+  "version": "${version}",
+  "name": "Streamer Premium",
+  "description": "A see-through stream chat overlay with live Twitch + YouTube chat and viewer counts (with up/down arrows). Fully customizable from Mod Menu.",
+  "authors": ["You"],
+  "license": "All-Rights-Reserved",
+  "icon": "assets/streamerpremium/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.streamerpremium.StreamerPremiumClient"],
+    "modmenu": ["com.streamerpremium.compat.ModMenuIntegration"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
+}
