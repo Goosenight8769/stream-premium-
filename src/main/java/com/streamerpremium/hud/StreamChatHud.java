@@ -33,7 +33,7 @@ public final class StreamChatHud {
         StreamerConfig c = StreamerConfig.get();
         if (!c.enabled) return;
         Minecraft mc = Minecraft.getInstance();
-     if (mc.gui.hud.isHidden()) return;
+    if (mc.gui.hud.isHidden()) return;
         Font font = mc.font;
 
         long now = System.currentTimeMillis();
