@@ -42,12 +42,3 @@ java {
     targetCompatibility = JavaVersion.VERSION_25
 }
 
-fabricApi {
-    configureTests {
-        createSourceSet = true
-        modId = "extremesaturation-test"
-        enableGameTests = false
-        enableClientGameTests = true
-        eula = true
-    }
-}
