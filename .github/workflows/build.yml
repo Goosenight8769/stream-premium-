@@ -1,25 +1,23 @@
-name: Build mod
-
-on:
-  push:
-  workflow_dispatch:
-
+name: Check 26.3 pack files
+on: [push]
 jobs:
-  build:
+  check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: 25
-      - name: Build
+        with: {distribution: temurin, java-version: 25}
+      - name: Download Minecraft
         run: |
           chmod +x gradlew
-          ./gradlew build --no-daemon
-      - name: Upload jar
-        uses: actions/upload-artifact@v4
-        with:
-          name: insane-drop-jar
-          path: build/libs/insane-drop-1.0.0.jar
-          if-no-files-found: error
+          rm -rf src/gametest
+          sed -i '/^fabricApi {/,$d' build.gradle
+          ./gradlew build --no-daemon -q
+      - name: Check
+        run: |
+          MC=$(find ~/.gradle -name "minecraft-merged-deobf-26.3.jar" | head -1)
+          mkdir -p /tmp/mc && cd /tmp/mc && unzip -q -o "$MC"
+          echo "== version.json"; cat version.json
+          for f in assets/minecraft/items/shears.json assets/minecraft/models/item/shears.json assets/minecraft/models/item/elytra.json assets/minecraft/items/elytra.json assets/minecraft/items/green_stained_glass.json assets/minecraft/models/block/green_stained_glass.json assets/minecraft/models/item/green_stained_glass.json; do echo "== $f"; cat $f 2>&1; echo; done
+          echo "== textures"; ls assets/minecraft/textures/item/ | grep -E "^shears|^elytra"; ls assets/minecraft/textures/block/ | grep -E "green_stained_glass"
+          echo "== lang keys"; grep -o '"item.minecraft.shears"[^,]*\|"block.minecraft.green_stained_glass"[^,]*\|"item.minecraft.elytra"[^,]*' assets/minecraft/lang/en_us.json
